@@ -1,0 +1,47 @@
+{
+  "machine": {
+    "date": "2026-12-07T06:28:53",
+    "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_count": 4,
+    "python": "3.13.18",
+    "tempdir": "/tmp"
+  },
+  "rows": [
+    {
+      "benchmark": "fillseq",
+      "entries": 100000,
+      "sync": false,
+      "lsm_writes_per_s": 247906,
+      "leveldb_local_writes_per_s": null,
+      "leveldb_published_writes_per_s": 566572,
+      "slowdown_vs_baseline": 2.3
+    },
+    {
+      "benchmark": "fillrandom",
+      "entries": 100000,
+      "sync": false,
+      "lsm_writes_per_s": 242093,
+      "leveldb_local_writes_per_s": null,
+      "leveldb_published_writes_per_s": 406504,
+      "slowdown_vs_baseline": 1.7
+    },
+    {
+      "benchmark": "fillsync",
+      "entries": 2000,
+      "sync": true,
+      "lsm_writes_per_s": 6221,
+      "leveldb_local_writes_per_s": null,
+      "leveldb_published_writes_per_s": 3726,
+      "slowdown_vs_baseline": 0.6
+    }
+  ],
+  "baseline": {
+    "source": "google/leveldb README, Performance section (LevelDB 1.1, 2011, Core2 Quad Q6600 2.4GHz, 1M entries, 16 B keys, 100 B values)",
+    "micros_per_op": {
+      "fillseq": 1.765,
+      "fillrandom": 2.46,
+      "fillsync": 268.409
+    }
+  }
+}
