@@ -1,0 +1,9 @@
+# Files the website does not need. The web demo only uses lsm/, api/ and public/.
+# requirements.txt is skipped so Vercel does not install pandas and matplotlib
+# (the engine itself needs only the Python standard library).
+requirements.txt
+tests/
+workloads/
+results/
+reproduce.sh
+.venv/

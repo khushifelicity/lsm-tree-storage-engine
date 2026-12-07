@@ -70,6 +70,16 @@ lsm> quit
 
 Commands: `put`, `get`, `delete`, `scan [start] [end]`, `flush`, `compact`, `stats`, `help`, `quit`.
 
+### Web demo
+
+A browser demo lives in `public/` (the page) and `api/engine.py` (a small stdlib-only API around `LSMStore`). It shows the memtable, WAL, SSTables and manifest after every command, plus the workload plots and benchmark table.
+
+```bash
+python3 serve_web_demo.py        # open http://localhost:8000
+```
+
+It also deploys to Vercel as is (`npx vercel --prod`, or import the repo at vercel.com/new). Serverless functions have no permanent disk, so the API is stateless: the browser keeps the database files and sends them with each request, and the function rebuilds the store in a temporary folder (manifest load + WAL replay, the normal recovery path), runs one command and returns the updated files. `.vercelignore` keeps pandas and matplotlib out of the deployment.
+
 ### Workload runner and analysis
 
 ```bash
@@ -285,6 +295,10 @@ analyze.py            analysis CLI
 generate_workload.py  synthetic workload generator
 benchmark.py          write-throughput benchmark
 lsm_shell.py          interactive shell
+api/engine.py         web demo API (Vercel Python function)
+public/               web demo page, plots and benchmark data
+serve_web_demo.py     run the web demo locally
+vercel.json           Vercel function settings
 reproduce.sh          rebuild results/
 workloads/            PRD sample + seeded 20k-op workloads
 results/              committed tables, plots and benchmark report
