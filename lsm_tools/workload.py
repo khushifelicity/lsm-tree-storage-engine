@@ -123,7 +123,11 @@ def load_workload(path: str) -> Workload:
             invalid.append(InvalidRow(line=idx + 2, reason=problem))  # +1 header, +1 1-based
         keep.append(problem is None)
 
-    df = raw.loc[keep, [c for c in (*REQUIRED_COLUMNS, *OPTIONAL_COLUMNS) if c in raw.columns]].copy()
+    # Known columns first; extra columns (e.g. latency_us from the runner)
+    # are kept so analyze.py can read a results file with the same loader.
+    known = [c for c in (*REQUIRED_COLUMNS, *OPTIONAL_COLUMNS) if c in raw.columns]
+    extra = [c for c in raw.columns if c not in known]
+    df = raw.loc[keep, known + extra].copy()
     df["seq"] = df["seq"].str.strip().astype("int64")
     if has_ts:
         df["timestamp"] = pd.to_datetime(df["timestamp"].replace("", None), errors="coerce")

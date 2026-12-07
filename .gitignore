@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# Large per-op result files are reproducible with ./reproduce.sh
+results/*/results.csv
+!results/sample/results.csv
+results/*/db/
