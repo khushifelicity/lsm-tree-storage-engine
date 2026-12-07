@@ -17,7 +17,7 @@ replace) -> update manifest -> only then delete the old files.
 from __future__ import annotations
 
 import os
-from typing import BinaryIO, Dict, List, Optional, Union
+from typing import BinaryIO, Dict, List, Optional, Tuple, Union
 
 from ._io import cleanup_temp_files, fsync_dir
 from .errors import (
@@ -300,6 +300,36 @@ class LSMStore:
                 pass
         if self._sync:
             fsync_dir(self._dir)
+
+    def scan(
+        self, start: Optional[str] = None, end: Optional[str] = None
+    ) -> List[Tuple[str, str]]:
+        """Return live ``(key, value)`` pairs with ``start <= key < end``.
+
+        ``None`` means unbounded on that side. Results are sorted by key and
+        de-duplicated across the memtable and all SSTables (newest wins);
+        deleted keys are left out.
+        """
+        self._ensure_open()
+        if start is not None:
+            validate_key(start)
+        if end is not None:
+            validate_key(end)
+        if start is not None and end is not None and start >= end:
+            return []
+
+        merged: Dict[str, Optional[str]] = {}
+        # Oldest -> newest, memtable last, so the newest value wins.
+        for sst in self._sstables:
+            for key, value in sst.range(start, end):
+                merged[key] = value
+        for key, value in self._memtable.items():
+            if (start is None or key >= start) and (end is None or key < end):
+                merged[key] = value
+
+        return sorted(
+            (k, v) for k, v in merged.items() if v is not None  # type: ignore[misc]
+        )
 
     @property
     def sstable_count(self) -> int:
