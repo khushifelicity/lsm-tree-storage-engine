@@ -118,6 +118,6 @@ def test_bad_memtable_limit_rejected(tmp_path, bad_limit):
         LSMStore(tmp_path / "db", memtable_limit=bad_limit)
 
 
-def test_compact_is_a_stub(db):
-    with pytest.raises(NotImplementedError):
-        db.compact()
+def test_compact_on_empty_db_is_a_noop(db):
+    db.compact()
+    assert db.get("anything") is None

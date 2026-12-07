@@ -9,16 +9,31 @@ update manifest (temp + fsync + replace) -> truncate WAL -> clear memtable.
 Read path (rule 3): check memtable first, then SSTables from newest to
 oldest (skipping files via ``min_key``/``max_key``). First match wins; a
 tombstone (``None``) stops the search immediately.
+
+Compaction (rule 4): merge every live SSTable into one, keeping the newest
+value per key and dropping tombstones -> write the new SSTable (temp + fsync +
+replace) -> update manifest -> only then delete the old files.
 """
 from __future__ import annotations
 
 import os
 from typing import BinaryIO, Dict, List, Optional, Union
 
-from ._io import cleanup_temp_files
-from .errors import DatabaseLockedError, InvalidKeyError, StorageIOError
+from ._io import cleanup_temp_files, fsync_dir
+from .errors import (
+    CorruptFileError,
+    DatabaseLockedError,
+    InvalidKeyError,
+    StorageIOError,
+)
 from .manifest import Manifest
-from .sstable import SST_MISSING, SSTable, sstable_filename
+from .sstable import (
+    SST_MISSING,
+    SSTABLE_PREFIX,
+    SSTABLE_SUFFIX,
+    SSTable,
+    sstable_filename,
+)
 from .wal import OP_DELETE, OP_PUT, WAL_FILENAME, WriteAheadLog
 
 if os.name == "nt":
@@ -101,7 +116,7 @@ def _release_dir_lock(fh: Optional[BinaryIO]) -> None:
 
 
 class LSMStore:
-    """Teaching-scale LSM-Tree key-value store (Step B)."""
+    """Teaching-scale LSM-Tree key-value store."""
 
     def __init__(
         self,
@@ -139,7 +154,14 @@ class LSMStore:
                 sst = SSTable.load(os.path.join(self._dir, fname))
                 self._sstables.append(sst)
 
-            # 3. Replay WAL records newer than manifest.last_flushed_seq.
+            # 3. Remove SSTables the manifest does not list. These are left
+            # behind when a crash hits a flush or compaction after the new
+            # file was renamed into place but before the manifest committed
+            # (their data is still in the WAL / old files), or after the
+            # manifest committed but before old files were deleted.
+            self._remove_orphan_sstables()
+
+            # 4. Replay WAL records newer than manifest.last_flushed_seq.
             self._wal, records = WriteAheadLog.open_and_replay(
                 os.path.join(self._dir, WAL_FILENAME), sync=sync
             )
@@ -230,8 +252,59 @@ class LSMStore:
         self._memtable_max_seq = 0
 
     def compact(self) -> None:
-        """Second half of the project: merge SSTables. API placeholder."""
-        raise NotImplementedError("compact() is planned for the second half")
+        """Merge every live SSTable into a single SSTable.
+
+        Keeps only the newest value per key and drops tombstones. Dropping a
+        tombstone is safe because *every* SSTable is merged, so no older file
+        can still hold the key. The memtable is not touched: it is always
+        newer than any SSTable.
+
+        Durability order (Rule 4):
+        1. Write the merged SSTable via temp file + fsync + atomic rename.
+        2. Atomically update the manifest to list only the new file.
+        3. Delete the old SSTables only AFTER the manifest is durable.
+
+        A crash before step 2 leaves the old files live and the new file an
+        orphan that is removed on the next open. No-op with no SSTables.
+        """
+        self._ensure_open()
+        if not self._sstables:
+            return
+
+        # Oldest -> newest, so a later (newer) file overwrites older values.
+        merged: Dict[str, Optional[str]] = {}
+        for sst in self._sstables:
+            for key, value in sst.entries:
+                merged[key] = value
+        live = {k: v for k, v in merged.items() if v is not None}
+
+        old_tables = self._sstables
+        new_tables: List[SSTable] = []
+        if live:
+            file_id = self._manifest.next_file_id
+            new_tables.append(
+                SSTable.write(self._dir, file_id=file_id, items=live, sync=self._sync)
+            )
+            self._manifest.next_file_id = file_id + 1
+
+        self._manifest.live_files = [sst.filename for sst in new_tables]
+        self._manifest.save(sync=self._sync)
+        self._sstables = new_tables
+
+        # Old files are no longer referenced; a failed delete just leaves an
+        # orphan that the next open cleans up.
+        for sst in old_tables:
+            try:
+                os.unlink(sst.path)
+            except OSError:
+                pass
+        if self._sync:
+            fsync_dir(self._dir)
+
+    @property
+    def sstable_count(self) -> int:
+        """Number of live SSTable files (useful for demos and benchmarks)."""
+        return len(self._sstables)
 
     def close(self) -> None:
         """Close the WAL and release the directory lock. Idempotent."""
@@ -255,6 +328,37 @@ class LSMStore:
     def _ensure_open(self) -> None:
         if self._closed:
             raise ValueError("operation on a closed LSMStore")
+
+    def _remove_orphan_sstables(self) -> None:
+        live = set(self._manifest.live_files)
+        try:
+            names = os.listdir(self._dir)
+        except OSError as exc:
+            raise StorageIOError(f"cannot list {self._dir!r}: {exc}") from exc
+        orphans = [
+            name
+            for name in names
+            if name.startswith(SSTABLE_PREFIX)
+            and name.endswith(SSTABLE_SUFFIX)
+            and name not in live
+        ]
+        # Without a manifest the only legitimate orphan is the very first
+        # flush's file (crash before the first manifest write). Anything else
+        # means the manifest was lost: refuse to open rather than delete data.
+        if not os.path.exists(self._manifest.path):
+            unexpected = [n for n in orphans if n != sstable_filename(1)]
+            if unexpected:
+                raise CorruptFileError(
+                    self._manifest.filename,
+                    f"manifest is missing but SSTable files exist: {sorted(unexpected)}",
+                )
+        for name in orphans:
+            try:
+                os.unlink(os.path.join(self._dir, name))
+            except OSError as exc:
+                raise StorageIOError(
+                    f"cannot remove orphan SSTable {name!r}: {exc}"
+                ) from exc
 
     def _memtable_lookup(self, key: str) -> object:
         """Return the value, None (tombstone) or the _MISSING sentinel."""
