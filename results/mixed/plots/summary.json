@@ -1,0 +1,72 @@
+{
+  "total_ops": 20000,
+  "counts": {
+    "GET": 10027,
+    "PUT": 9026,
+    "DELETE": 947
+  },
+  "read_pct": 50.1,
+  "write_pct": 49.9,
+  "percentages": {
+    "GET": 50.1,
+    "PUT": 45.1,
+    "DELETE": 4.7
+  },
+  "read_count": 10027,
+  "write_count": 9973,
+  "read_write_ratio": 1.005,
+  "rows_in_file": 20000,
+  "excluded_rows": 0,
+  "first_invalid_row": null,
+  "window": "10s",
+  "latency_by_dataset_size": [
+    {
+      "bucket_start": 0,
+      "bucket_end": 1000,
+      "reads": 1807,
+      "p50_us": 0.795,
+      "p95_us": 1.753,
+      "mean_sstables": 3.3
+    },
+    {
+      "bucket_start": 1000,
+      "bucket_end": 2000,
+      "reads": 1859,
+      "p50_us": 1.509,
+      "p95_us": 3.274,
+      "mean_sstables": 12.1
+    },
+    {
+      "bucket_start": 2000,
+      "bucket_end": 3000,
+      "reads": 2001,
+      "p50_us": 2.22,
+      "p95_us": 4.834,
+      "mean_sstables": 21.2
+    },
+    {
+      "bucket_start": 3000,
+      "bucket_end": 4000,
+      "reads": 1804,
+      "p50_us": 2.809,
+      "p95_us": 6.428,
+      "mean_sstables": 30.6
+    },
+    {
+      "bucket_start": 4000,
+      "bucket_end": 5000,
+      "reads": 1863,
+      "p50_us": 3.41,
+      "p95_us": 8.071,
+      "mean_sstables": 39.3
+    },
+    {
+      "bucket_start": 5000,
+      "bucket_end": 6000,
+      "reads": 693,
+      "p50_us": 3.915,
+      "p95_us": 9.249,
+      "mean_sstables": 45.9
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+seq,op,key,value,timestamp,latency_us,dataset_size,sstable_count,result
+1,PUT,user:1001,alice,2026-10-01 10:00:00,49.251,0,0,
+2,PUT,user:1002,bob,2026-10-01 10:00:01,13.21,1,0,
+3,GET,user:1001,,2026-10-01 10:00:02,1.065,2,0,alice
+4,PUT,user:1001,alice_v2,2026-10-01 10:00:03,6.905,2,0,
+5,DELETE,user:1002,,2026-10-01 10:00:04,6.378,2,0,
+6,GET,user:1002,,2026-10-01 10:00:05,0.754,1,0,

@@ -1,0 +1,5 @@
+kind,key,count
+read,user:1001,1
+read,user:1002,1
+write,user:1001,2
+write,user:1002,2
