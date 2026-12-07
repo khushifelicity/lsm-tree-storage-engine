@@ -87,6 +87,18 @@ class SSTable:
             return self._entries[idx][1]
         return SST_MISSING
 
+    def range(
+        self, start: Optional[str] = None, end: Optional[str] = None
+    ) -> List[Tuple[str, Optional[str]]]:
+        """Return entries with ``start <= key < end`` (tombstones included).
+
+        ``None`` for either bound means unbounded on that side. Uses binary
+        search, so the cost is O(log n + matches).
+        """
+        lo = 0 if start is None else bisect_left(self._keys, start)
+        hi = len(self._keys) if end is None else bisect_left(self._keys, end)
+        return self._entries[lo:hi]
+
     @classmethod
     def write(
         cls,
