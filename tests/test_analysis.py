@@ -118,3 +118,16 @@ def test_analyze_cli_handles_empty_and_bad_input(tmp_path, capsys):
     bad.write_text("op,key\nGET,a\n", encoding="utf-8")
     assert analyze.main([str(bad), "--out", str(tmp_path / "q")]) == 2
     assert "missing required column" in capsys.readouterr().err
+
+
+def test_benchmark_script_writes_report(tmp_path):
+    import benchmark
+
+    out = tmp_path / "bench.md"
+    assert benchmark.main(["--entries", "300", "--sync-entries", "20",
+                           "--memtable-limit", "50", "--out", str(out)]) == 0
+    text = out.read_text()
+    assert "fillrandom" in text and "Python" in text
+    data = json.loads((tmp_path / "bench.json").read_text())
+    assert [r["benchmark"] for r in data["rows"]] == ["fillseq", "fillrandom", "fillsync"]
+    assert all(r["lsm_writes_per_s"] > 0 for r in data["rows"])
