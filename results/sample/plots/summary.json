@@ -1,0 +1,40 @@
+{
+  "total_ops": 6,
+  "counts": {
+    "GET": 2,
+    "PUT": 3,
+    "DELETE": 1
+  },
+  "read_pct": 33.3,
+  "write_pct": 66.7,
+  "percentages": {
+    "GET": 33.3,
+    "PUT": 50.0,
+    "DELETE": 16.7
+  },
+  "read_count": 2,
+  "write_count": 4,
+  "read_write_ratio": 0.5,
+  "rows_in_file": 6,
+  "excluded_rows": 0,
+  "first_invalid_row": null,
+  "window": "1s",
+  "latency_by_dataset_size": [
+    {
+      "bucket_start": 1,
+      "bucket_end": 2,
+      "reads": 1,
+      "p50_us": 0.754,
+      "p95_us": 0.754,
+      "mean_sstables": 0.0
+    },
+    {
+      "bucket_start": 2,
+      "bucket_end": 3,
+      "reads": 1,
+      "p50_us": 1.065,
+      "p95_us": 1.065,
+      "mean_sstables": 0.0
+    }
+  ]
+}

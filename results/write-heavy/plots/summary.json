@@ -1,0 +1,104 @@
+{
+  "total_ops": 20000,
+  "counts": {
+    "GET": 2003,
+    "PUT": 16192,
+    "DELETE": 1805
+  },
+  "read_pct": 10.0,
+  "write_pct": 90.0,
+  "percentages": {
+    "GET": 10.0,
+    "PUT": 81.0,
+    "DELETE": 9.0
+  },
+  "read_count": 2003,
+  "write_count": 17997,
+  "read_write_ratio": 0.111,
+  "rows_in_file": 20000,
+  "excluded_rows": 0,
+  "first_invalid_row": null,
+  "window": "10s",
+  "latency_by_dataset_size": [
+    {
+      "bucket_start": 0,
+      "bucket_end": 1000,
+      "reads": 181,
+      "p50_us": 1.009,
+      "p95_us": 2.357,
+      "mean_sstables": 3.2
+    },
+    {
+      "bucket_start": 1000,
+      "bucket_end": 2000,
+      "reads": 205,
+      "p50_us": 2.036,
+      "p95_us": 3.779,
+      "mean_sstables": 12.2
+    },
+    {
+      "bucket_start": 2000,
+      "bucket_end": 3000,
+      "reads": 221,
+      "p50_us": 2.523,
+      "p95_us": 5.79,
+      "mean_sstables": 21.3
+    },
+    {
+      "bucket_start": 3000,
+      "bucket_end": 4000,
+      "reads": 226,
+      "p50_us": 3.43,
+      "p95_us": 8.053,
+      "mean_sstables": 31.3
+    },
+    {
+      "bucket_start": 4000,
+      "bucket_end": 5000,
+      "reads": 228,
+      "p50_us": 3.952,
+      "p95_us": 10.324,
+      "mean_sstables": 40.5
+    },
+    {
+      "bucket_start": 5000,
+      "bucket_end": 6000,
+      "reads": 223,
+      "p50_us": 4.483,
+      "p95_us": 12.434,
+      "mean_sstables": 49.5
+    },
+    {
+      "bucket_start": 6000,
+      "bucket_end": 7000,
+      "reads": 200,
+      "p50_us": 5.613,
+      "p95_us": 14.296,
+      "mean_sstables": 59.1
+    },
+    {
+      "bucket_start": 7000,
+      "bucket_end": 8000,
+      "reads": 203,
+      "p50_us": 7.145,
+      "p95_us": 17.494,
+      "mean_sstables": 68.7
+    },
+    {
+      "bucket_start": 8000,
+      "bucket_end": 9000,
+      "reads": 200,
+      "p50_us": 6.883,
+      "p95_us": 18.516,
+      "mean_sstables": 78.3
+    },
+    {
+      "bucket_start": 9000,
+      "bucket_end": 10000,
+      "reads": 116,
+      "p50_us": 6.49,
+      "p95_us": 20.883,
+      "mean_sstables": 85.3
+    }
+  ]
+}
