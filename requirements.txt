@@ -1,1 +1,4 @@
 pytest
+# Workload runner and analysis only; the engine itself is stdlib-only.
+pandas>=2.0
+matplotlib>=3.7
